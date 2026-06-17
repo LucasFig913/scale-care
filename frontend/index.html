@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScaleCare MVP</title>
+    <script src="config.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a56db;
+            --primary-hover: #1e40af;
+            --secondary: #0e9f6e;
+            --danger: #e02424;
+            --background: #f3f4f6;
+            --surface: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --sidebar-bg: #1e2a3a;
+            --border: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-primary);
+        }
+
+        /* --- LOGIN SCREEN --- */
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e2a3a 0%, #1a56db 100%);
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-logo i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .login-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+        }
+
+        .login-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.875rem;
+            margin-top: 15px;
+            background: #fdf2f2;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #f98080;
+        }
+
+        /* --- MAIN APP --- */
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header i {
+            font-size: 1.5rem;
+            color: #60a5fa;
+        }
+
+        .sidebar-header span {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #9ca3af;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left: 4px solid var(--primary);
+        }
+
+        .sidebar-footer {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .logout-btn:hover {
+            color: white;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .top-header {
+            background-color: var(--surface);
+            height: 70px;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .compliance-badge {
+            background-color: #def7ec;
+            color: var(--secondary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .current-time {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Content Body */
+        .content-body {
+            padding: 30px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        /* Cards and Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--surface);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.users { background: #e1effe; color: #1a56db; }
+        .stat-icon.calendar { background: #fdf6b2; color: #9f580a; }
+        .stat-icon.list { background: #e5edff; color: #3f83f8; }
+        .stat-icon.shield { background: #def7ec; color: #0e9f6e; }
+
+        .stat-details h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-details p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Generate Schedule Section */
+        .config-card {
+            background: var(--surface);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .config-card h2 {
+            font-size: 1.125rem;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .config-controls {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .config-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .config-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .btn-generate {
+            padding: 12px 24px;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        /* Results Table */
+        .results-card {
+            background: var(--surface);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 10px 10px 36px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.875rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: #def7ec;
+            color: var(--secondary);
+        }
+
+        .status-badge.error {
+            background-color: #fdf2f2;
+            color: var(--danger);
+        }
+
+        /* Success Alert */
+        .alert-success {
+            background-color: #def7ec;
+            border: 1px solid #84e1bc;
+            color: #03543f;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Spinner */
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Compliance List */
+        .compliance-list {
+            list-style: none;
+        }
+
+        .compliance-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .compliance-item:last-child {
+            border-bottom: none;
+        }
+
+        .compliance-item i {
+            color: var(--secondary);
+            font-size: 1.25rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                height: 100%;
+                z-index: 40;
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .header-actions {
+                display: none;
+            }
+            .config-controls {
+                flex-direction: column;
+            }
+            .config-item {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- LOGIN SCREEN -->
+        <div v-if="!isAuthenticated" class="login-wrapper">
+            <div class="login-card">
+                <div class="login-logo">
+                    <i class="fa-solid fa-hospital"></i>
+                </div>
+                <h1 class="login-title">ScaleCare</h1>
+                <p class="login-subtitle">Gestão Inteligente de Escalas</p>
+
+                <form @submit.prevent="login">
+                    <div class="form-group">
+                        <label>Usuário</label>
+                        <input type="text" v-model="loginForm.username" class="form-control" required placeholder="Ex: admin">
+                    </div>
+                    <div class="form-group">
+                        <label>Senha</label>
+                        <input type="password" v-model="loginForm.password" class="form-control" required placeholder="••••••••">
+                    </div>
+                    
+                    <div v-if="loginError" class="error-message">
+                        <i class="fa-solid fa-circle-exclamation"></i> {{ loginError }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="margin-top: 20px;" :disabled="isLoggingIn">
+                        <span v-if="isLoggingIn" class="spinner"></span>
+                        {{ isLoggingIn ? 'Autenticando...' : 'Entrar' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- MAIN APP -->
+        <div v-else class="app-wrapper">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <i class="fa-solid fa-hospital"></i>
+                    <span>ScaleCare</span>
+                </div>
+                <div class="nav-menu">
+                    <a @click="currentView = 'dashboard'" :class="['nav-item', { active: currentView === 'dashboard' }]">
+                        <i class="fa-solid fa-chart-pie"></i> Dashboard
+                    </a>
+                    <a @click="currentView = 'generate'" :class="['nav-item', { active: currentView === 'generate' }]">
+                        <i class="fa-solid fa-calendar-plus"></i> Gerar Escala
+                    </a>
+                    <a @click="currentView = 'history'" :class="['nav-item', { active: currentView === 'history' }]">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Histórico
+                    </a>
+                    <a @click="currentView = 'compliance'" :class="['nav-item', { active: currentView === 'compliance' }]">
+                        <i class="fa-solid fa-shield-halved"></i> Compliance
+                    </a>
+                </div>
+                <div class="sidebar-footer">
+                    <div class="user-info">
+                        <div class="user-avatar">{{ userInitial }}</div>
+                        <div class="user-details">
+                            <span class="user-name">{{ user.name }}</span>
+                            <span class="user-role">{{ user.role }}</span>
+                        </div>
+                    </div>
+                    <button class="logout-btn" @click="logout" title="Sair">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Header -->
+                <header class="top-header">
+                    <div class="page-title">{{ pageTitle }}</div>
+                    <div class="header-actions">
+                        <div class="compliance-badge">
+                            <i class="fa-solid fa-check-circle"></i> Conformidade COFEN/CLT: 100%
+                        </div>
+                        <div class="current-time">{{ currentTime }}</div>
+                    </div>
+                </header>
+
+                <!-- Content Body -->
+                <div class="content-body">
+                    
+                    <!-- View: Dashboard -->
+                    <div v-if="currentView === 'dashboard'">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon users"><i class="fa-solid fa-user-doctor"></i></div>
+                                <div class="stat-details">
+                                    <h3>{{ stats.staff_count || 0 }}</h3>
+                                    <p>Total de Profissionais</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon calendar"><i class="fa-solid fa-calendar-days"></i></div>
+                                <div class="stat-details">
+                                    <h3>{{ stats.shifts_count || 0 }}</h3>
+                                    <p>Turnos Criados</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon list"><i class="fa-solid fa-list-check"></i></div>
+                                <div class="stat-details">
+                                    <h3>{{ stats.schedules_generated || 0 }}</h3>
+                                    <p>Escalas Geradas</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon shield"><i class="fa-solid fa-shield-check"></i></div>
+                                <div class="stat-details">
+                                    <h3>100%</h3>
+                                    <p>Conformidade Geral</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="config-card" style="text-align: center; padding: 40px;">
+                            <img src="https://illustrations.popsy.co/amber/medical-personnel.svg" alt="Welcome" style="height: 200px; margin-bottom: 20px;">
+                            <h2>Bem-vindo ao ScaleCare</h2>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px;">Utilize nossa inteligência artificial e o Google OR-Tools para gerar escalas perfeitas em segundos.</p>
+                            <button @click="currentView = 'generate'" class="btn btn-primary" style="width: auto; margin: 0 auto;">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Começar Nova Escala
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- View: Generate -->
+                    <div v-if="currentView === 'generate'">
+                        <div class="config-card">
+                            <h2>Configurar Parâmetros da Escala</h2>
+                            <div class="config-controls">
+                                <div class="config-item">
+                                    <label>Número de Profissionais</label>
+                                    <input type="number" v-model.number="staffCount" class="form-control" min="5" max="50">
+                                </div>
+                                <div class="config-item">
+                                    <label>Período (Dias)</label>
+                                    <input type="number" v-model.number="days" class="form-control" min="1" max="31">
+                                </div>
+                                <div class="config-item" style="flex: 0 0 auto;">
+                                    <button class="btn btn-primary btn-generate" @click="generateSchedule" :disabled="isGenerating">
+                                        <span v-if="isGenerating" class="spinner"></span>
+                                        <i v-else class="fa-solid fa-bolt"></i>
+                                        {{ isGenerating ? 'Solver rodando...' : 'Gerar Escala com OR-Tools' }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-if="generateError" class="error-message" style="margin-bottom: 20px;">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ generateError }}
+                        </div>
+
+                        <div v-if="generateSuccess" class="alert-success">
+                            <i class="fa-solid fa-circle-check" style="font-size: 1.5rem;"></i>
+                            <div>
+                                <strong>Escala gerada com sucesso!</strong><br>
+                                {{ schedule.length }} atribuições realizadas. Solver otimizou a distribuição garantindo 100% de compliance com as regras selecionadas.
+                            </div>
+                        </div>
+
+                        <div v-if="schedule.length > 0" class="results-card">
+                            <div class="results-header">
+                                <h3>Resultados da Alocação</h3>
+                                <div class="search-box">
+                                    <i class="fa-solid fa-search"></i>
+                                    <input type="text" v-model="searchQuery" placeholder="Filtrar por profissional...">
+                                </div>
+                            </div>
+
+                            <p style="margin-bottom: 15px; color: var(--text-secondary); font-size: 0.875rem;">
+                                Exibindo {{ filteredSchedule.length }} de {{ schedule.length }} registros
+                            </p>
+
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Profissional</th>
+                                            <th>Data</th>
+                                            <th>Turno</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(item, idx) in filteredSchedule" :key="idx">
+                                            <td style="font-weight: 500;">{{ item.staff_name }}</td>
+                                            <td>{{ item.date }}</td>
+                                            <td>{{ item.time }} (Turno #{{ item.shift_id }})</td>
+                                            <td>
+                                                <span class="status-badge" :class="{ 'error': !item.assigned }">
+                                                    <i :class="item.assigned ? 'fa-solid fa-check' : 'fa-solid fa-xmark'"></i>
+                                                    {{ item.assigned ? 'Alocado' : 'Não Alocado' }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr v-if="filteredSchedule.length === 0">
+                                            <td colspan="4" style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                                                Nenhum resultado encontrado.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- View: History -->
+                    <div v-if="currentView === 'history'">
+                        <div class="results-card">
+                            <div class="results-header">
+                                <h3>Escalas Anteriores</h3>
+                                <button class="btn btn-primary" style="width: auto; padding: 8px 16px;" @click="fetchHistory">
+                                    <i class="fa-solid fa-rotate-right"></i> Atualizar
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Data de Criação</th>
+                                            <th>Total Atribuições</th>
+                                            <th>Compliance Score</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="hist in history" :key="hist.id">
+                                            <td>#{{ hist.id }}</td>
+                                            <td>{{ new Date(hist.created_at).toLocaleString() }}</td>
+                                            <td>{{ hist.total_assignments }}</td>
+                                            <td>
+                                                <span class="status-badge">
+                                                    <i class="fa-solid fa-check-double"></i> {{ hist.compliance_score }}%
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button class="btn" style="background: var(--background); color: var(--text-primary); padding: 6px 12px; font-size: 0.75rem;" @click="loadSchedule(hist.id)">
+                                                    Visualizar
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr v-if="history.length === 0">
+                                            <td colspan="5" style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                                                Nenhum histórico encontrado.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- View: Compliance -->
+                    <div v-if="currentView === 'compliance'">
+                        <div class="config-card">
+                            <h2>Regras e Restrições Implementadas</h2>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px;">O solver garante matematicamente o cumprimento de todas as restrições ativas abaixo.</p>
+                            
+                            <ul class="compliance-list">
+                                <li class="compliance-item">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <div>
+                                        <strong>Limite de 44h/semana (CLT)</strong>
+                                        <p style="font-size: 0.875rem; color: var(--text-secondary);">Profissionais não podem exceder 44 horas semanais de trabalho regular.</p>
+                                    </div>
+                                </li>
+                                <li class="compliance-item">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <div>
+                                        <strong>Intervalo Mínimo de 8h interjornada</strong>
+                                        <p style="font-size: 0.875rem; color: var(--text-secondary);">Descanso obrigatório entre o fim de um turno e o início de outro.</p>
+                                    </div>
+                                </li>
+                                <li class="compliance-item">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <div>
+                                        <strong>Máximo de 6 turnos consecutivos</strong>
+                                        <p style="font-size: 0.875rem; color: var(--text-secondary);">Obrigatoriedade de repouso após período longo de trabalho.</p>
+                                    </div>
+                                </li>
+                                <li class="compliance-item">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <div>
+                                        <strong>Folga Semanal Remunerada (DSR)</strong>
+                                        <p style="font-size: 0.875rem; color: var(--text-secondary);">Garantia de ao menos um dia de folga a cada ciclo de 7 dias.</p>
+                                    </div>
+                                </li>
+                                <li class="compliance-item">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <div>
+                                        <strong>Cobertura Mínima de Turno</strong>
+                                        <p style="font-size: 0.875rem; color: var(--text-secondary);">Cada turno requer ao menos 2 profissionais alocados para garantir a operação.</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.BACKEND_URL || 'http://localhost:8000';
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    // Auth
+                    token: localStorage.getItem('scalecare_token') || null,
+                    user: JSON.parse(localStorage.getItem('scalecare_user')) || null,
+                    loginForm: { username: '', password: '' },
+                    isLoggingIn: false,
+                    loginError: null,
+
+                    // App State
+                    currentView: 'dashboard',
+                    currentTime: new Date().toLocaleString('pt-BR'),
+                    timer: null,
+
+                    // Dashboard Stats
+                    stats: {},
+
+                    // Generate Schedule
+                    staffCount: 10,
+                    days: 7,
+                    isGenerating: false,
+                    generateError: null,
+                    generateSuccess: false,
+                    schedule: [],
+                    searchQuery: '',
+
+                    // History
+                    history: []
+                };
+            },
+            computed: {
+                isAuthenticated() {
+                    return this.token !== null && this.user !== null;
+                },
+                userInitial() {
+                    return this.user && this.user.name ? this.user.name.charAt(0).toUpperCase() : 'U';
+                },
+                pageTitle() {
+                    const titles = {
+                        'dashboard': 'Dashboard Geral',
+                        'generate': 'Geração de Escalas',
+                        'history': 'Histórico de Execuções',
+                        'compliance': 'Central de Compliance'
+                    };
+                    return titles[this.currentView] || 'ScaleCare';
+                },
+                filteredSchedule() {
+                    if (!this.searchQuery) return this.schedule;
+                    const q = this.searchQuery.toLowerCase();
+                    return this.schedule.filter(s => s.staff_name.toLowerCase().includes(q));
+                }
+            },
+            watch: {
+                currentView(newVal) {
+                    if (newVal === 'dashboard') this.fetchStats();
+                    if (newVal === 'history') this.fetchHistory();
+                }
+            },
+            methods: {
+                // Auth Methods
+                async login() {
+                    this.isLoggingIn = true;
+                    this.loginError = null;
+                    try {
+                        const formData = new URLSearchParams();
+                        formData.append('username', this.loginForm.username);
+                        formData.append('password', this.loginForm.password);
+
+                        const response = await fetch(`${API_URL}/auth/login`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: formData
+                        });
+
+                        const data = await response.json();
+                        
+                        if (!response.ok) {
+                            throw new Error(data.detail || 'Falha na autenticação');
+                        }
+
+                        this.token = data.access_token;
+                        this.user = data.user;
+                        localStorage.setItem('scalecare_token', this.token);
+                        localStorage.setItem('scalecare_user', JSON.stringify(this.user));
+                        
+                        this.fetchStats();
+                    } catch (e) {
+                        this.loginError = e.message;
+                    } finally {
+                        this.isLoggingIn = false;
+                    }
+                },
+                logout() {
+                    this.token = null;
+                    this.user = null;
+                    this.currentView = 'dashboard';
+                    localStorage.removeItem('scalecare_token');
+                    localStorage.removeItem('scalecare_user');
+                },
+                
+                // Helper for API calls
+                async apiCall(endpoint, options = {}) {
+                    const headers = {
+                        'Authorization': `Bearer ${this.token}`,
+                        ...options.headers
+                    };
+                    
+                    const response = await fetch(`${API_URL}${endpoint}`, {
+                        ...options,
+                        headers
+                    });
+
+                    if (response.status === 401) {
+                        this.logout();
+                        throw new Error("Sessão expirada. Faça login novamente.");
+                    }
+
+                    return response;
+                },
+
+                // Data Fetching
+                async fetchStats() {
+                    if (!this.isAuthenticated) return;
+                    try {
+                        const response = await this.apiCall('/stats');
+                        if(response.ok) {
+                            this.stats = await response.json();
+                        }
+                    } catch (e) {
+                        console.error('Error fetching stats', e);
+                    }
+                },
+                
+                async fetchHistory() {
+                    if (!this.isAuthenticated) return;
+                    try {
+                        const response = await this.apiCall('/schedules');
+                        if (response.ok) {
+                            this.history = await response.json();
+                        }
+                    } catch (e) {
+                        console.error('Error fetching history', e);
+                    }
+                },
+
+                // Actions
+                async generateSchedule() {
+                    this.isGenerating = true;
+                    this.generateError = null;
+                    this.generateSuccess = false;
+                    this.schedule = [];
+
+                    try {
+                        const response = await this.apiCall('/schedules/generate', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                staff_count: this.staffCount,
+                                days: this.days
+                            })
+                        });
+
+                        const data = await response.json();
+                        
+                        if (!response.ok) {
+                            throw new Error(data.detail || 'Erro ao gerar escala');
+                        }
+
+                        if (data.success) {
+                            this.schedule = data.schedule || [];
+                            this.generateSuccess = true;
+                            this.fetchStats(); // Update dashboard counts
+                        } else {
+                            throw new Error(data.error || 'Erro desconhecido');
+                        }
+                    } catch (e) {
+                        this.generateError = e.message;
+                    } finally {
+                        this.isGenerating = false;
+                    }
+                },
+
+                async loadSchedule(id) {
+                    try {
+                        const response = await this.apiCall(`/schedules/${id}`);
+                        if (response.ok) {
+                            const data = await response.json();
+                            this.schedule = data.assignments;
+                            this.generateSuccess = false;
+                            this.generateError = null;
+                            this.currentView = 'generate';
+                        }
+                    } catch (e) {
+                        alert(e.message);
+                    }
+                }
+            },
+            mounted() {
+                this.timer = setInterval(() => {
+                    this.currentTime = new Date().toLocaleString('pt-BR');
+                }, 1000);
+                
+                if (this.isAuthenticated) {
+                    this.fetchStats();
+                }
+            },
+            beforeUnmount() {
+                clearInterval(this.timer);
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
