@@ -10,6 +10,9 @@ import uvicorn
 import sys
 import os
 
+# Ensure backend directory is in sys.path so Vercel can find local modules
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
 # Import our modules
 from models import engine, Base, Schedule
 from database import seed_demo_data, get_schedule_json, session
